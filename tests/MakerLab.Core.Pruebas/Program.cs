@@ -1,3 +1,4 @@
+using MakerLab.Core;
 using System.IO.Compression;
 using System.Text.Json.Nodes;
 using MakerLab.Core.Arduino;
@@ -25,13 +26,13 @@ string LeccionJson(string id, int orden = 1) =>
 
 var incluidas = Path.Combine(AppContext.BaseDirectory, "lecciones");
 
-Prueba("CP-01", "Las 10 lecciones incluidas son válidas y se listan en orden", () =>
+Prueba("CP-01", "Las 11 lecciones incluidas son válidas y se listan en orden", () =>
 {
     var repo = new RepositorioLecciones(incluidas, Temporal(), "https://app.makerlab/lecciones", "https://lecciones.makerlab");
     var lista = repo.Listar();
     Afirmar(repo.Advertencias.Count == 0, string.Join("; ", repo.Advertencias));
-    Afirmar(lista.Count == 10, $"Se esperaban 10 lecciones y hay {lista.Count}");
-    Afirmar((string?)lista[0]["id"] == "01-movimiento" && (string?)lista[9]["id"] == "10-libre", "Orden incorrecto");
+    Afirmar(lista.Count == 11, $"Se esperaban 11 lecciones y hay {lista.Count}");
+    Afirmar((string?)lista[0]["id"] == "01-movimiento" && (string?)lista[10]["id"] == "10-libre", "Orden incorrecto");
     Afirmar((string?)lista[0]["urlBase"] == "https://app.makerlab/lecciones/01-movimiento/", "urlBase incorrecta");
 });
 
@@ -159,6 +160,38 @@ Prueba("CP-13", "Guardar desde la interfaz usa el diálogo y valida el contenido
     Afirmar((bool)r["ok"]! && File.Exists(ui.RutaGuardar), r.ToJsonString());
     var mal = JsonNode.Parse(proc.ProcesarAsync("""{"id":"2","comando":"proyecto.guardar","datos":{"contenido":"hola"}}""").Result)!;
     Afirmar(!(bool)mal["ok"]!, "Debería rechazar contenido inválido");
+});
+
+Prueba("CP-14", "Los borradores de cada lección se guardan en archivos y sobreviven al cerrar", () =>
+{
+    var carpeta = Temporal();
+    var almacen = new AlmacenBorradores(carpeta);
+    almacen.Guardar("07-ultrasonido", """{"blocks":{"blocks":[{"type":"dave_inicio"}]}}""");
+    almacen.Guardar("07-ultrasonido", """{"blocks":{"blocks":[{"type":"dave_inicio","id":"nuevo"}]}}""");
+    var leidos = new AlmacenBorradores(carpeta).LeerTodos();
+    Afirmar(leidos.Count == 1 && leidos["07-ultrasonido"]!.ToJsonString().Contains("nuevo"), "Debería quedar la última versión: " + leidos.ToJsonString());
+    Falla<ProyectoInvalidoException>(() => almacen.Guardar("../fuera", "{}"), "inválido");
+    Falla<ProyectoInvalidoException>(() => almacen.Guardar("08-mientras", "[1,2]"), "formato");
+    File.WriteAllText(Path.Combine(carpeta, "danado.json"), "{ no es json");
+    Afirmar(new AlmacenBorradores(carpeta).LeerTodos().Count == 1, "Un borrador dañado se ignora");
+
+    var proc = new ProcesadorMensajes(new RepositorioLecciones(incluidas, Temporal(), "a", "b"), new CargadorArduino(Temporal(), Temporal()), new UiSimulada(), (_, _) => { }, almacen);
+    var contenido = JsonValue.Create("""{"blocks":{}}""")!.ToJsonString();
+    var g = JsonNode.Parse(proc.ProcesarAsync("""{"id":"1","comando":"borrador.guardar","datos":{"id":"01-movimiento","contenido":""" + contenido + "}}").Result)!;
+    Afirmar((bool)g["ok"]!, g.ToJsonString());
+    var l = JsonNode.Parse(proc.ProcesarAsync("""{"id":"2","comando":"borradores.leer"}""").Result)!;
+    Afirmar((bool)l["ok"]! && l["resultado"]!["01-movimiento"] is JsonObject, l.ToJsonString());
+});
+
+Prueba("CP-15", "Con una carpeta \"Datos\" junto al programa, todo se guarda ahí (modo portátil)", () =>
+{
+    var programa = Temporal();
+    Afirmar(!RutasApp.PorDefecto(programa).Portatil, "Sin carpeta Datos no debería ser portátil");
+    var datos = Directory.CreateDirectory(Path.Combine(programa, "Datos")).FullName;
+    var r = RutasApp.PorDefecto(programa);
+    Afirmar(r.Portatil, "Con carpeta Datos debería ser portátil");
+    foreach (var ruta in new[] { r.CarpetaBorradores, r.CarpetaNavegador, r.CarpetaLeccionesUsuario, r.CarpetaTemporal })
+        Afirmar(ruta.StartsWith(datos), "Fuera de la carpeta Datos: " + ruta);
 });
 
 int ok = 0;

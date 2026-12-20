@@ -26,15 +26,15 @@
     </div>
 
     <div class="acciones">
-      <button id="btnEjecutar" class="btn primario" title="Probar el programa en el simulador (F5)">▶ Probar</button>
-      <button id="btnDetener" class="btn" title="Detener el programa" disabled>■ Detener</button>
-      <button id="btnReiniciar" class="btn" title="Volver el robot a la posición inicial">↺ Reiniciar</button>
+      <button id="btnEjecutar" class="btn primario" data-icono="play" title="Probar el programa en el simulador (F5)">Probar</button>
+      <button id="btnDetener" class="btn" data-icono="square" title="Detener el programa" disabled>Detener</button>
+      <button id="btnReiniciar" class="btn" data-icono="rotate-ccw" title="Volver el robot a la posición inicial">Reiniciar</button>
       <span class="separador"></span>
-      <button id="btnEnviar" class="btn robot" title="Enviar el programa al robot DAVE por USB">⬆ Enviar a DAVE</button>
+      <button id="btnEnviar" class="btn robot" data-icono="upload" title="Enviar el programa al robot DAVE por USB">Enviar a DAVE</button>
       <span class="separador"></span>
-      <button id="btnAbrir" class="btn" title="Abrir un proyecto guardado">Abrir</button>
-      <button id="btnGuardar" class="btn" title="Guardar el proyecto">Guardar</button>
-      <button id="btnMenu" class="btn" title="Más opciones" aria-haspopup="true">⋯</button>
+      <button id="btnAbrir" class="btn" data-icono="folder-open" title="Abrir un proyecto guardado">Abrir</button>
+      <button id="btnGuardar" class="btn" data-icono="save" title="Guardar el proyecto">Guardar</button>
+      <button id="btnMenu" class="btn solo-icono" data-icono="ellipsis" title="Más opciones" aria-label="Más opciones" aria-haspopup="true"></button>
       <div id="menu" class="menu" hidden>
         <button data-accion="importar">Importar lección (.zip)…</button>
         <button data-accion="carpeta">Abrir carpeta de lecciones</button>
@@ -71,7 +71,7 @@
         </div>
         <div class="tablero">
           <div class="grupo reloj" title="Tiempo que lleva funcionando el programa. Sirve para calcular cuánto tiene que durar cada movimiento. Siempre cuenta segundos reales del robot, aunque cambies la velocidad de la simulación.">
-            <span class="etiqueta">⏱ Tiempo del programa</span>
+            <span class="etiqueta" data-icono="timer">Tiempo del programa</span>
             <b id="lecTiempo">0,0 s</b>
           </div>
           <div class="grupo" data-comp="led" title="Las luces LED de DAVE. Se encienden y apagan con los bloques de luces.">
@@ -86,14 +86,13 @@
           </div>
           <div class="grupo" data-comp="sonido" title="La bocina (buzzer) de DAVE. Se ilumina mientras suena.">
             <span class="etiqueta">Bocina</span>
-            <span class="buzzer" id="buzzer">♪</span>
+            <span class="buzzer" id="buzzer" data-icono="volume-2"></span>
           </div>
-          <div class="grupo" data-comp="boton" title="Los tres botones de DAVE. Hacé clic en un círculo para presionar ese botón.">
+          <div class="grupo" data-comp="boton" title="Los dos botones de DAVE. Hacé clic en un círculo para presionar ese botón.">
             <span class="etiqueta">Botones (clic)</span>
             <div class="botones">
               <button class="boton-robot" data-boton="1">1</button>
               <button class="boton-robot" data-boton="2">2</button>
-              <button class="boton-robot" data-boton="3">3</button>
             </div>
           </div>
           <div class="grupo" data-comp="distancia" title="Lo que mide el sensor ultrasónico: la distancia al obstáculo que DAVE tiene adelante.">
@@ -142,12 +141,15 @@
   <script src="lib/blockly/blocks_compressed.js"></script>
   <script src="lib/blockly/javascript_compressed.js"></script>
   <script src="lib/blockly/msg/es.js"></script>
+  <script src="js/iconos.js"></script>
   <script src="js/puente.js"></script>
   <script src="js/bloques.js"></script>
   <script src="js/generador-arduino.js"></script>
   <script src="js/generador-simulador.js"></script>
   <script src="js/simulador.js"></script>
+  <script src="js/arrastre.js"></script>
   <script src="js/seleccion.js"></script>
+  <script src="js/avisos.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

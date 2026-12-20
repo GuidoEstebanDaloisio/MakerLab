@@ -7,6 +7,7 @@
     lecciones: [],
     actual: null,
     programas: {},         // programa de cada lección mientras la app está abierta
+    borradores: {},        // borradores guardados en disco (app de escritorio), por lección
   };
 
   // ---------- Editor de bloques ----------
@@ -24,6 +25,9 @@
 
   // Selección de varios bloques (Mayús + clic o Mayús + arrastrar): ver seleccion.js
   const seleccion = SeleccionMultiple.activar(espacio, document.querySelector('.editor'));
+
+  // Bloques que no llegan a hacer efecto (por ejemplo, un giro de 0 segundos): ver avisos.js
+  Avisos.activar(espacio);
 
   let temporizador = null;
   espacio.addChangeListener((e) => {
@@ -70,7 +74,8 @@
     alSonar: (on) => $('#buzzer').classList.toggle('on', on),
     alLecturas: (l) => {
       $('#lecDist').textContent = l.distancia >= 400 ? 'sin obstáculo' : l.distancia + ' cm';
-      $('#lecLinea').textContent = 'Izq. ' + (l.lineaIzq ? '●' : '○') + '   Der. ' + (l.lineaDer ? '●' : '○');
+      $('#lecLinea').innerHTML = '<span class="sensor-linea' + (l.lineaIzq ? ' ve' : '') + '">Izq.</span>' +
+        '<span class="sensor-linea' + (l.lineaDer ? ' ve' : '') + '">Der.</span>';
       $('#lecTiempo').textContent = l.tiempo.toFixed(1).replace('.', ',') + ' s';
     },
     alAviso: (texto, tipo) => mostrarAviso(texto, tipo),
@@ -91,7 +96,7 @@
     el.textContent = texto;
     el.className = 'aviso ' + (tipo || '');
     el.hidden = false;
-    if (tipo !== 'exito') avisoTimer = setTimeout(() => { el.hidden = true; }, 4000);
+    if (tipo !== 'exito') avisoTimer = setTimeout(() => { el.hidden = true; }, tipo === 'consejo' ? 8000 : 4000);
   }
 
   function botonesEjecucion(corriendo) {
@@ -104,10 +109,13 @@
     const codigo = GeneradorSimulador.generar(espacio, bloqueInicio());
     botonesEjecucion(true);
     sim.ejecutar(codigo);
+    const consejo = Avisos.mostrarPrimero(espacio);
+    if (consejo) mostrarAviso(consejo, 'consejo');
   }
 
   // ---------- Lecciones ----------
   async function cargarLecciones() {
+    try { estado.borradores = (await Puente.leerBorradores()) || {}; } catch (e) { estado.borradores = {}; }
     try {
       estado.lecciones = (await Puente.listarLecciones()).sort((a, b) => (a.orden || 999) - (b.orden || 999));
     } catch (e) {
@@ -209,13 +217,27 @@
   }
 
   // Borrador automático por lección (se conserva al cerrar la app).
+  // En la app de escritorio se guarda en un archivo por lección, a través del
+  // puente: el almacenamiento del navegador (localStorage) de WebView2 se
+  // escribe en el disco con demora y perdía los últimos cambios al cerrar.
+  // En un navegador común se sigue usando localStorage.
+  function borradorActual() {
+    if (!estado.actual) return null;
+    return { id: estado.actual.id, contenido: Blockly.serialization.workspaces.save(espacio) };
+  }
   function guardarBorrador() {
-    if (!estado.actual) return;
-    try {
-      localStorage.setItem('makerlab.borrador.' + estado.actual.id, JSON.stringify(Blockly.serialization.workspaces.save(espacio)));
-    } catch (e) { /* sin almacenamiento: no es grave */ }
+    const b = borradorActual();
+    if (!b) return;
+    if (Puente.esEscritorio) {
+      estado.borradores[b.id] = b.contenido;
+      Puente.guardarBorrador(b.id, JSON.stringify(b.contenido)).catch((e) => console.warn('No se pudo guardar el borrador', e));
+      return;
+    }
+    try { localStorage.setItem('makerlab.borrador.' + b.id, JSON.stringify(b.contenido)); } catch (e) { /* sin almacenamiento: no es grave */ }
   }
   function leerBorrador(id) {
+    if (estado.borradores[id]) return estado.borradores[id];
+    // Borradores de versiones anteriores, que se guardaban solo en localStorage.
     try { const t = localStorage.getItem('makerlab.borrador.' + id); return t ? JSON.parse(t) : null; } catch (e) { return null; }
   }
 
@@ -281,9 +303,9 @@
     $('#btnConfirmarEnvio').disabled = true;
     try {
       await Puente.enviarAlRobot(codigoArduino(), puerto);
-      log.textContent += '\n✔ ¡Listo! El programa ya está en DAVE. Desconectá el cable y encendé el robot.';
+      log.textContent += '\n¡Listo! El programa ya está en DAVE. Desconectá el cable y encendé el robot.';
     } catch (e) {
-      log.textContent += '\n✖ ' + e.message;
+      log.textContent += '\nNo se pudo enviar: ' + e.message;
     } finally {
       $('#btnConfirmarEnvio').disabled = false;
     }
@@ -354,6 +376,7 @@
   // Tamaño guardado: se aplica al abrir; los bloques se escalan en la misma proporción.
   (function () { const t = tamano; tamano = 16; document.documentElement.style.fontSize = t + 'px'; aplicarTamano(t); })();
 
-  window.MakerLab = { espacio, sim, estado, seleccionarLeccion, ejecutar, codigoArduino };
+  // borradorActual lo usa la ventana de escritorio al cerrar (MainWindow.AlCerrar).
+  window.MakerLab = { espacio, sim, estado, seleccionarLeccion, ejecutar, codigoArduino, borradorActual };
   cargarLecciones();
 })();

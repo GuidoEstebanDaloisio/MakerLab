@@ -1,10 +1,13 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows;
 using MakerLab.Core;
 using MakerLab.Core.Arduino;
 using MakerLab.Core.Lecciones;
+using MakerLab.Core.Proyectos;
 using MakerLab.Core.Puente;
 using Microsoft.Web.WebView2.Core;
 
@@ -22,12 +25,16 @@ public partial class MainWindow : Window
     private const string HostLecciones = "lecciones.makerlab";
 
     private readonly RutasApp _rutas = RutasApp.PorDefecto();
+    private readonly AlmacenBorradores _borradores;
+    private bool _cerrando;
     private ProcesadorMensajes? _procesador;
 
     public MainWindow()
     {
         InitializeComponent();
+        _borradores = new AlmacenBorradores(_rutas.CarpetaBorradores);
         Loaded += async (_, _) => await IniciarAsync();
+        Closing += AlCerrar;
     }
 
     private async Task IniciarAsync()
@@ -47,9 +54,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Los datos del navegador se guardan en la carpeta del usuario: el programa
-        // puede estar instalado en una carpeta sin permisos de escritura.
-        var datos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MakerLab", "WebView2");
+        // Los datos del navegador se guardan en la carpeta del usuario (el programa
+        // puede estar instalado en una carpeta sin permisos de escritura), o en la
+        // carpeta "Datos" junto al programa si se usa el modo portátil (ver RutasApp).
+        var datos = _rutas.CarpetaNavegador;
         var entorno = await CoreWebView2Environment.CreateAsync(null, datos);
         await Navegador.EnsureCoreWebView2Async(entorno);
 
@@ -68,7 +76,7 @@ public partial class MainWindow : Window
             _rutas.CarpetaLeccionesIncluidas, _rutas.CarpetaLeccionesUsuario,
             $"https://{HostApp}/lecciones", $"https://{HostLecciones}");
         var arduino = new CargadorArduino(_rutas.CarpetaArduinoCli, _rutas.CarpetaTemporal);
-        _procesador = new ProcesadorMensajes(repositorio, arduino, new ServiciosUiWpf(this), EmitirEvento);
+        _procesador = new ProcesadorMensajes(repositorio, arduino, new ServiciosUiWpf(this), EmitirEvento, _borradores);
 
         web.WebMessageReceived += async (_, e) =>
         {
@@ -94,6 +102,34 @@ public partial class MainWindow : Window
             Navegador.Visibility = Visibility.Visible;
         };
         web.Navigate($"https://{HostApp}/index.html");
+    }
+
+    /// <summary>
+    /// Antes de cerrar se pide a la interfaz el programa que está en pantalla y
+    /// se guarda como borrador. Así no se pierde lo último que se hizo, aunque
+    /// se cierre la ventana enseguida después de mover un bloque.
+    /// </summary>
+    private async void AlCerrar(object? sender, CancelEventArgs e)
+    {
+        if (_cerrando || Navegador.CoreWebView2 is null) return;
+        e.Cancel = true;
+        _cerrando = true;
+        try
+        {
+            var resultado = await Navegador.CoreWebView2.ExecuteScriptAsync(
+                "window.MakerLab && MakerLab.borradorActual ? JSON.stringify(MakerLab.borradorActual()) : null");
+            var texto = JsonSerializer.Deserialize<string?>(resultado);
+            if (texto is not null && JsonNode.Parse(texto) is JsonObject borrador
+                && borrador["id"]?.GetValue<string>() is string id && borrador["contenido"] is JsonObject contenido)
+            {
+                _borradores.Guardar(id, contenido.ToJsonString());
+            }
+        }
+        catch (Exception)
+        {
+            // Si no se pudo guardar, igual se cierra: queda el último borrador automático.
+        }
+        _ = Dispatcher.BeginInvoke(new Action(Close));
     }
 
     private void EmitirEvento(string evento, object? datos)

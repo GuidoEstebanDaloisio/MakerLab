@@ -35,7 +35,9 @@
   G.forBlock['dave_esperar_boton'] = (b) => `esperarBoton(${b.getFieldValue('BOTON')});\n`;
   G.forBlock['dave_boton'] = (b) => [`botonPresionado(${b.getFieldValue('BOTON')})`, O.ATOMICO];
   G.forBlock['dave_distancia'] = () => ['distanciaCm()', O.ATOMICO];
-  G.forBlock['dave_obstaculo'] = (b) => [`hayObstaculo(${Number(b.getFieldValue('CM'))})`, O.ATOMICO];
+  G.forBlock['dave_obstaculo'] = (b) => (b.getFieldValue('HAY') === 'NO'
+    ? [`!hayObstaculo(${Number(b.getFieldValue('CM'))})`, O.UNARIO]
+    : [`hayObstaculo(${Number(b.getFieldValue('CM'))})`, O.ATOMICO]);
   G.forBlock['dave_linea'] = (b) => [`veLinea(${b.getFieldValue('LADO') === 'IZQ' ? 'SENSOR_LINEA_IZQ' : 'SENSOR_LINEA_DER'})`, O.ATOMICO];
 
   G.forBlock['dave_boton_numero'] = () => ['botonPresionadoNumero()', O.ATOMICO];
@@ -128,7 +130,6 @@ const int LED_BLANCAS = A1;
 // Botones (a GND, con resistencia de pull-up interna)
 const int BOTON_1 = A2;
 const int BOTON_2 = A3;
-const int BOTON_3 = A4;
 
 // ---------- Ajustes ----------
 const int VELOCIDAD = 170;          // 0 a 255. Limita la tensión media que reciben los motores TT.
@@ -165,13 +166,13 @@ void sonar(int frecuencia, long ms) {
   delay(ms);
 }
 
-int pinBoton(int n) { return n == 1 ? BOTON_1 : (n == 2 ? BOTON_2 : BOTON_3); }
+int pinBoton(int n) { return n == 1 ? BOTON_1 : BOTON_2; }
 
 bool botonPresionado(int n) { return digitalRead(pinBoton(n)) == LOW; }
 
-// Número del botón apretado (1, 2 o 3), o 0 si no hay ninguno.
+// Número del botón apretado (1 o 2), o 0 si no hay ninguno.
 int botonPresionadoNumero() {
-  for (int n = 1; n <= 3; n++) if (botonPresionado(n)) return n;
+  for (int n = 1; n <= 2; n++) if (botonPresionado(n)) return n;
   return 0;
 }
 
@@ -206,7 +207,6 @@ void prepararDave() {
   pinMode(SENSOR_LINEA_DER, INPUT);
   pinMode(BOTON_1, INPUT_PULLUP);
   pinMode(BOTON_2, INPUT_PULLUP);
-  pinMode(BOTON_3, INPUT_PULLUP);
 }
 `;
 

@@ -2,7 +2,7 @@
   "formato": "makerlab-leccion",
   "version": 1,
   "id": "10-libre",
-  "orden": 10,
+  "orden": 11,
   "titulo": "Proyecto libre",
   "autor": "MakerLab",
   "objetivo": "Crear un programa propio combinando todo lo aprendido.",
@@ -10,7 +10,7 @@
   "pistas": [
     "Una variable es una caja con un nombre donde DAVE guarda un número.",
     "Probá contar cuántas veces DAVE encuentra un obstáculo.",
-    "Con \"según el valor de\" y \"número del botón presionado\", cada botón puede hacer algo distinto: por ejemplo, 1 avanza, 2 gira y 3 hace sonar la bocina."
+    "Con \"según el valor de\" y \"número del botón presionado\", cada botón puede hacer algo distinto: por ejemplo, 1 avanza, 2 gira y si no hay ninguno apretado se queda quieto."
   ],
   "bloques": [
     "dave_paso",

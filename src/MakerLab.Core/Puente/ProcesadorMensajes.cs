@@ -33,14 +33,17 @@ public sealed class ProcesadorMensajes
     private readonly CargadorArduino _arduino;
     private readonly IServiciosUi _ui;
     private readonly Action<string, object?> _emitirEvento;
+    private readonly AlmacenBorradores? _borradores;
     private int _cargando;
 
-    public ProcesadorMensajes(RepositorioLecciones lecciones, CargadorArduino arduino, IServiciosUi ui, Action<string, object?> emitirEvento)
+    public ProcesadorMensajes(RepositorioLecciones lecciones, CargadorArduino arduino, IServiciosUi ui, Action<string, object?> emitirEvento,
+        AlmacenBorradores? borradores = null)
     {
         _lecciones = lecciones;
         _arduino = arduino;
         _ui = ui;
         _emitirEvento = emitirEvento;
+        _borradores = borradores;
     }
 
     public static string Version =>
@@ -108,6 +111,14 @@ public sealed class ProcesadorMensajes
                 if (ruta is null) return null;
                 return new JsonObject { ["ruta"] = ruta, ["contenido"] = AlmacenProyectos.Abrir(ruta) };
             }
+
+            case "borradores.leer":
+                return _borradores?.LeerTodos() ?? new JsonObject();
+
+            case "borrador.guardar":
+                if (_borradores is null) throw new ComandoException("Los borradores no están disponibles.");
+                _borradores.Guardar(Texto(datos, "id"), Texto(datos, "contenido"));
+                return null;
 
             case "robot.puertos":
             {

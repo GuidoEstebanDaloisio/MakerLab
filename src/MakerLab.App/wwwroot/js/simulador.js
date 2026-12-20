@@ -6,7 +6,7 @@
  * - Sensor ultrasónico: mide la distancia al obstáculo más cercano en un
  *   cono de unos 15° hacia el frente (como el HC-SR04).
  * - Dos sensores infrarrojos de línea en la parte delantera.
- * - LEDs, buzzer y tres botones (estos últimos se presionan con el mouse).
+ * - LEDs, buzzer y dos botones (estos últimos se presionan con el mouse).
  *
  * El reloj del simulador avanza solo cuando se dibuja un cuadro, por lo que
  * los tiempos del programa (esperar 1 segundo) son exactos aunque la
@@ -32,7 +32,7 @@
       this.ctx = lienzo.getContext('2d');
       this.ev = eventos || {};
       this.factor = 1;
-      this.botones = { 1: false, 2: false, 3: false };
+      this.botones = { 1: false, 2: false };
       this.audio = null;
       this.cargarEscenario({});
       this._ultimo = performance.now();
@@ -140,7 +140,7 @@
           vivo();
         },
         boton(n) { vivo(); return !!sim.botones[n]; },
-        botonNumero() { vivo(); return [1, 2, 3].find((n) => sim.botones[n]) || 0; },
+        botonNumero() { vivo(); return [1, 2].find((n) => sim.botones[n]) || 0; },
         async esperarBoton(n) {
           while (!sim.botones[n]) { vivo(); await tick(); }
           while (sim.botones[n]) { vivo(); await tick(); }
@@ -355,7 +355,33 @@
         ctx.beginPath(); this.rastro.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
       }
 
+      if (e.verMedida) this._dibujarMedida(ctx);
       this._dibujarRobot(ctx);
+    }
+
+    /* Línea punteada desde el sensor hasta lo que está midiendo, con el
+     * número en centímetros. Se activa con "verMedida": true en el escenario
+     * de la lección, para que se vea qué mide el sensor ultrasónico. */
+    _dibujarMedida(ctx) {
+      const d = this.medirDistancia();
+      if (d >= ALCANCE_ULTRASONIDO) return;
+      const cos = Math.cos(this.ang), sin = Math.sin(this.ang);
+      const sx = this.x + cos * (LARGO / 2), sy = this.y + sin * (LARGO / 2);
+      const fx = sx + cos * d, fy = sy + sin * d;
+      ctx.save();
+      ctx.strokeStyle = '#3a7bd5'; ctx.lineWidth = 0.8; ctx.setLineDash([2, 1.5]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.setLineDash([]);
+      // Marca en la punta, perpendicular a la línea
+      ctx.beginPath(); ctx.moveTo(fx - sin * 3, fy + cos * 3); ctx.lineTo(fx + sin * 3, fy - cos * 3); ctx.stroke();
+      // Número sobre la línea, en un recuadro para que se lea sobre la cuadrícula
+      const texto = d + ' cm';
+      const mx = (sx + fx) / 2 - sin * 6, my = (sy + fy) / 2 + cos * -6;
+      ctx.font = '700 6px "Segoe UI", Arial, sans-serif';
+      const w = ctx.measureText(texto).width + 4;
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(mx - w / 2, my - 4, w, 8);
+      etiqueta(ctx, texto, mx, my, '#2a5fa8');
+      ctx.restore();
     }
 
     _dibujarRobot(ctx) {

@@ -2,7 +2,7 @@
   "formato": "makerlab-leccion",
   "version": 1,
   "id": "09-seguidor-linea",
-  "orden": 9,
+  "orden": 10,
   "titulo": "Seguidor de línea",
   "autor": "MakerLab",
   "objetivo": "Integrar sensores, condicionales y repeticiones en un proyecto completo.",

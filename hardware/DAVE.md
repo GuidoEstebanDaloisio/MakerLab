@@ -44,10 +44,10 @@ conectado.
 | LED verde / amarillo / rojo | ánodo (con 220 Ω) | D11 / D12 / D13 |
 | LED azul | ánodo (con 220 Ω) | A0 |
 | LEDs blancos | ánodos (cada uno con 220 Ω) | A1 |
-| Botones 1 / 2 / 3 | una pata (la otra a GND) | A2 / A3 / A4 |
+| Botones 1 / 2 | una pata (la otra a GND) | A2 / A3 |
 | Portapilas | + / – | VIN / GND del Arduino |
 
-Queda libre el pin A5 para agregar un componente en el futuro.
+Quedan libres los pines A4 y A5 para agregar componentes en el futuro.
 
 ## Alimentación
 

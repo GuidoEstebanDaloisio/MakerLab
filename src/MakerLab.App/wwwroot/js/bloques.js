@@ -19,17 +19,53 @@
     variables: '#d65a5a',
   };
 
+  // Números con coma o con punto: los chicos escriben "0,5" igual que en la
+  // escuela. Blockly, en cambio, toma la coma como separador de miles y
+  // convertía "0,5" en 5. Acá la coma se toma como decimal, y los números se
+  // muestran con coma.
+  (function () {
+    const FN = Blockly.FieldNumber.prototype;
+    const validar = FN.doClassValidation_;
+    FN.doClassValidation_ = function (valor) {
+      if (typeof valor === 'string') valor = valor.trim().replace(/,/g, '.');
+      return validar.call(this, valor);
+    };
+    FN.getText_ = function () {
+      const v = this.getValue();
+      return v === null || v === undefined ? null : String(v).replace('.', ',');
+    };
+    FN.getEditorText_ = function (v) { return String(v).replace('.', ','); };
+  })();
+
   const DIRECCIONES = [
-    ['⬆ avanzar', 'ADELANTE'],
-    ['⬇ retroceder', 'ATRAS'],
-    ['↺ girar a la izquierda', 'IZQUIERDA'],
-    ['↻ girar a la derecha', 'DERECHA'],
+    ['avanzar', 'ADELANTE'],
+    ['retroceder', 'ATRAS'],
+    ['girar a la izquierda', 'IZQUIERDA'],
+    ['girar a la derecha', 'DERECHA'],
   ];
+
+  // Íconos de Lucide (ver iconos.js). Van al principio de cada bloque, en
+  // blanco, en lugar de los emojis que se usaban antes.
+  const ICONO_DIRECCION = { ADELANTE: 'arrow-up', ATRAS: 'arrow-down', IZQUIERDA: 'rotate-ccw', DERECHA: 'rotate-cw' };
+  const icono = (nombre, campo) => Object.assign(
+    { type: 'field_image', src: Iconos.uri(nombre), width: 18, height: 18, alt: '' },
+    campo ? { name: campo } : {});
+
+  // En los bloques de movimiento el ícono cambia según la dirección elegida.
+  Blockly.Extensions.register('icono_direccion', function () {
+    const imagen = this.getField('ICONO');
+    const poner = (dir) => { if (ICONO_DIRECCION[dir]) imagen.setValue(Iconos.uri(ICONO_DIRECCION[dir])); return dir; };
+    this.getField('DIR').setValidator(poner);
+    poner(this.getFieldValue('DIR'));
+  });
+
+  const BOTONES = [['1', '1'], ['2', '2']];
 
   Blockly.common.defineBlocksWithJsonArray([
     {
       type: 'dave_inicio',
-      message0: '▶ Al iniciar el robot',
+      message0: '%1 Al iniciar el robot',
+      args0: [icono('play')],
       nextStatement: null,
       colour: COLORES.inicio,
       tooltip: 'Todo lo que pongas debajo de este bloque es el programa de DAVE.',
@@ -37,25 +73,28 @@
     },
     {
       type: 'dave_paso',
-      message0: '%1 un paso',
-      args0: [{ type: 'field_dropdown', name: 'DIR', options: DIRECCIONES }],
+      message0: '%1 %2 un paso',
+      args0: [icono('arrow-up', 'ICONO'), { type: 'field_dropdown', name: 'DIR', options: DIRECCIONES }],
       previousStatement: null,
       nextStatement: null,
       colour: COLORES.movimiento,
+      extensions: ['icono_direccion'],
       tooltip: 'DAVE se mueve durante 1 segundo y se detiene.',
     },
     {
       type: 'dave_mover',
-      message0: '%1',
-      args0: [{ type: 'field_dropdown', name: 'DIR', options: DIRECCIONES }],
+      message0: '%1 empezar a %2',
+      args0: [icono('arrow-up', 'ICONO'), { type: 'field_dropdown', name: 'DIR', options: DIRECCIONES }],
       previousStatement: null,
       nextStatement: null,
       colour: COLORES.movimiento,
-      tooltip: 'Enciende los motores. DAVE sigue moviéndose hasta que lo detengas.',
+      extensions: ['icono_direccion'],
+      tooltip: 'DAVE empieza a moverse y sigue así hasta que otro bloque le dé una orden nueva. Para decidir cuánto dura el movimiento, poné un bloque "esperar" debajo.',
     },
     {
       type: 'dave_detener',
-      message0: '✋ detenerse',
+      message0: '%1 detenerse',
+      args0: [icono('hand')],
       previousStatement: null,
       nextStatement: null,
       colour: COLORES.movimiento,
@@ -63,8 +102,8 @@
     },
     {
       type: 'dave_esperar',
-      message0: '⏱ esperar %1 segundos',
-      args0: [{ type: 'field_number', name: 'SEG', value: 1, min: 0, max: 60, precision: 0.1 }],
+      message0: '%1 esperar %2 segundos',
+      args0: [icono('hourglass'), { type: 'field_number', name: 'SEG', value: 1, min: 0, max: 60, precision: 0.1 }],
       previousStatement: null,
       nextStatement: null,
       colour: COLORES.tiempo,
@@ -72,8 +111,8 @@
     },
     {
       type: 'dave_siempre',
-      message0: '🔁 repetir para siempre %1 %2',
-      args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'HACER' }],
+      message0: '%1 repetir para siempre %2 %3',
+      args0: [icono('infinity'), { type: 'input_dummy' }, { type: 'input_statement', name: 'HACER' }],
       previousStatement: null,
       colour: COLORES.control,
       tooltip: 'Repite los bloques de adentro sin parar.',
@@ -82,8 +121,8 @@
     // que se usen arrastrando como cualquier otro bloque.
     {
       type: 'dave_si',
-      message0: '❓ si %1 entonces',
-      args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+      message0: '%1 si %2 entonces',
+      args0: [icono('circle-help'), { type: 'input_value', name: 'COND', check: 'Boolean' }],
       message1: 'hacer %1',
       args1: [{ type: 'input_statement', name: 'HACER' }],
       previousStatement: null,
@@ -93,8 +132,8 @@
     },
     {
       type: 'dave_si_sino',
-      message0: '❓ si %1 entonces',
-      args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+      message0: '%1 si %2 entonces',
+      args0: [icono('circle-help'), { type: 'input_value', name: 'COND', check: 'Boolean' }],
       message1: 'hacer %1',
       args1: [{ type: 'input_statement', name: 'HACER' }],
       message2: 'si no %1',
@@ -106,16 +145,14 @@
     },
     {
       type: 'dave_segun',
-      message0: '🔀 según el valor de %1',
-      args0: [{ type: 'input_value', name: 'VALOR', check: 'Number' }],
+      message0: '%1 según el valor de %2',
+      args0: [icono('split'), { type: 'input_value', name: 'VALOR', check: 'Number' }],
       message1: 'cuando vale %1 %2',
       args1: [{ type: 'field_number', name: 'C1', value: 1, precision: 1 }, { type: 'input_statement', name: 'HACER1' }],
       message2: 'cuando vale %1 %2',
       args2: [{ type: 'field_number', name: 'C2', value: 2, precision: 1 }, { type: 'input_statement', name: 'HACER2' }],
-      message3: 'cuando vale %1 %2',
-      args3: [{ type: 'field_number', name: 'C3', value: 3, precision: 1 }, { type: 'input_statement', name: 'HACER3' }],
-      message4: 'en cualquier otro caso %1',
-      args4: [{ type: 'input_statement', name: 'OTRO' }],
+      message3: 'en cualquier otro caso %1',
+      args3: [{ type: 'input_statement', name: 'OTRO' }],
       previousStatement: null,
       nextStatement: null,
       colour: COLORES.control,
@@ -123,8 +160,9 @@
     },
     {
       type: 'dave_led',
-      message0: '💡 %1 %2',
+      message0: '%1 %2 %3',
       args0: [
+        icono('lightbulb'),
         { type: 'field_dropdown', name: 'ACCION', options: [['encender', 'ON'], ['apagar', 'OFF']] },
         {
           type: 'field_dropdown', name: 'LED', options: [
@@ -140,8 +178,9 @@
     },
     {
       type: 'dave_sonido',
-      message0: '🔊 hacer sonar un tono %1 durante %2 segundos',
+      message0: '%1 hacer sonar un tono %2 durante %3 segundos',
       args0: [
+        icono('volume-2'),
         { type: 'field_dropdown', name: 'TONO', options: [['grave', 'GRAVE'], ['medio', 'MEDIO'], ['agudo', 'AGUDO']] },
         { type: 'field_number', name: 'SEG', value: 0.5, min: 0.1, max: 10, precision: 0.1 },
       ],
@@ -152,23 +191,24 @@
     },
     {
       type: 'dave_boton',
-      message0: '🔘 botón %1 presionado',
-      args0: [{ type: 'field_dropdown', name: 'BOTON', options: [['1', '1'], ['2', '2'], ['3', '3']] }],
+      message0: '%1 botón %2 presionado',
+      args0: [icono('circle-dot'), { type: 'field_dropdown', name: 'BOTON', options: BOTONES }],
       output: 'Boolean',
       colour: COLORES.sensores,
       tooltip: 'Es verdadero mientras el botón está apretado.',
     },
     {
       type: 'dave_boton_numero',
-      message0: '🔘 número del botón presionado',
+      message0: '%1 número del botón presionado',
+      args0: [icono('circle-dot')],
       output: 'Number',
       colour: COLORES.sensores,
-      tooltip: 'Vale 1, 2 o 3 según el botón que esté apretado, y 0 si no hay ninguno.',
+      tooltip: 'Vale 1 o 2 según el botón que esté apretado, y 0 si no hay ninguno.',
     },
     {
       type: 'dave_esperar_boton',
-      message0: '⏳ esperar a que presionen el botón %1',
-      args0: [{ type: 'field_dropdown', name: 'BOTON', options: [['1', '1'], ['2', '2'], ['3', '3']] }],
+      message0: '%1 esperar a que presionen el botón %2',
+      args0: [icono('pointer'), { type: 'field_dropdown', name: 'BOTON', options: BOTONES }],
       previousStatement: null,
       nextStatement: null,
       colour: COLORES.sensores,
@@ -176,23 +216,29 @@
     },
     {
       type: 'dave_distancia',
-      message0: '📏 distancia al obstáculo (cm)',
+      message0: '%1 distancia al obstáculo (cm)',
+      args0: [icono('ruler')],
       output: 'Number',
       colour: COLORES.sensores,
       tooltip: 'Lo que mide el sensor ultrasónico, en centímetros.',
     },
     {
       type: 'dave_obstaculo',
-      message0: '🧱 hay un obstáculo a menos de %1 cm',
-      args0: [{ type: 'field_number', name: 'CM', value: 20, min: 2, max: 300, precision: 1 }],
+      message0: '%1 %2 un obstáculo a menos de %3 cm',
+      args0: [
+        icono('brick-wall'),
+        // "no hay" es la condición opuesta. Los proyectos guardados antes de
+        // que existiera esta opción se abren con "hay".
+        { type: 'field_dropdown', name: 'HAY', options: [['hay', 'SI'], ['no hay', 'NO']] },
+        { type: 'field_number', name: 'CM', value: 20, min: 2, max: 300, precision: 1 }],
       output: 'Boolean',
       colour: COLORES.sensores,
-      tooltip: 'Es verdadero si el sensor ultrasónico detecta algo más cerca que esa distancia.',
+      tooltip: 'Con "hay": es verdadero si el sensor ultrasónico detecta algo más cerca que esa distancia. Con "no hay": es verdadero si el camino está libre hasta esa distancia.',
     },
     {
       type: 'dave_linea',
-      message0: '〰 el sensor %1 ve la línea',
-      args0: [{ type: 'field_dropdown', name: 'LADO', options: [['izquierdo', 'IZQ'], ['derecho', 'DER']] }],
+      message0: '%1 el sensor %2 ve la línea',
+      args0: [icono('spline'), { type: 'field_dropdown', name: 'LADO', options: [['izquierdo', 'IZQ'], ['derecho', 'DER']] }],
       output: 'Boolean',
       colour: COLORES.sensores,
       tooltip: 'Es verdadero si el sensor infrarrojo está sobre la línea negra.',
@@ -260,6 +306,10 @@
     // habilita "si" y "controls_if_else" habilita "si / si no".
     const EQUIVALENTES = { controls_if: 'dave_si', controls_if_else: 'dave_si_sino' };
     const ok = new Set(permitidos.map((b) => EQUIVALENTES[b] || b));
+    // El bloque suelto de número solo sirve para completar comparaciones,
+    // cuentas o variables. Los demás bloques ya traen su número incorporado,
+    // así que en las lecciones sin esos bloques la categoría Números no aparece.
+    if (!['logic_compare', 'math_arithmetic', 'variables'].some((b) => ok.has(b))) ok.delete('math_number');
     const contenidos = [];
     for (const cat of CATALOGO) {
       const bloques = cat.bloques
@@ -277,7 +327,7 @@
   // (en C++ dos "case" iguales no compilan).
   function casosSegun(bloque) {
     const vistos = new Set(), casos = [];
-    [1, 2, 3].forEach((i) => {
+    [1, 2].forEach((i) => {
       const v = Math.trunc(Number(bloque.getFieldValue('C' + i)));
       if (!vistos.has(v)) { vistos.add(v); casos.push([v, 'HACER' + i]); }
     });

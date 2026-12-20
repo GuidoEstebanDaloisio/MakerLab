@@ -16,8 +16,7 @@
     "dave_mover",
     "dave_detener",
     "dave_esperar",
-    "controls_repeat_ext",
-    "math_number"
+    "controls_repeat_ext"
   ],
   "escenario": {
     "robot": {

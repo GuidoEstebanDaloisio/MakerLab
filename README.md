@@ -81,10 +81,21 @@ La carpeta `src/MakerLab.App/wwwroot` también funciona en un navegador, servida
 por cualquier servidor local (por ejemplo, la extensión *Live Server* de VS
 Code). En ese modo se puede usar todo menos "Enviar a DAVE".
 
+## Dónde guarda los datos
+
+Por defecto, MakerLab guarda los borradores de cada lección y los datos internos
+de la página en `%LOCALAPPDATA%\MakerLab`, y las lecciones importadas en
+`Documentos\MakerLab\Lecciones`.
+
+**Modo portátil:** si junto a `MakerLab.exe` hay una carpeta llamada `Datos`,
+todo se guarda dentro de ella (borradores, lecciones importadas y archivos
+temporales). Sirve para llevar MakerLab en un pendrive o para usar otro disco
+cuando el disco C: no tiene lugar.
+
 ## Licencia
 
 MakerLab se distribuye con la licencia GNU GPL 3.0 (ver `LICENSE`): se puede usar, copiar, modificar y redistribuir, siempre que las versiones modificadas también se publiquen con su código fuente bajo la misma licencia.
 
 Las lecciones (`src/MakerLab.App/wwwroot/lecciones`) y la documentación del robot DAVE (`hardware/`) se publican con la licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0).
 
-Los componentes de terceros conservan sus licencias: Blockly (Apache 2.0), .NET y WebView2 (MIT / términos de Microsoft), arduino-cli (GPL 3.0) y el núcleo Arduino AVR (LGPL).
+Los componentes de terceros conservan sus licencias: Blockly (Apache 2.0), los íconos de Lucide (ISC, en `wwwroot/lib/lucide`), .NET y WebView2 (MIT / términos de Microsoft), arduino-cli (GPL 3.0) y el núcleo Arduino AVR (LGPL).

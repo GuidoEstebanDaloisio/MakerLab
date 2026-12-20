@@ -32,13 +32,13 @@ docente la incorpora con **⋯ → Importar lección (.zip)**.
 | Valor | Bloque |
 |---|---|
 | `dave_paso` | avanzar / retroceder / girar un paso |
-| `dave_mover`, `dave_detener` | encender motores / detenerse |
+| `dave_mover`, `dave_detener` | empezar a moverse (los motores quedan encendidos) / detenerse |
 | `dave_esperar` | esperar N segundos |
 | `controls_repeat_ext` | repetir N veces |
 | `dave_siempre` | repetir para siempre |
 | `controls_whileUntil` | repetir mientras / hasta |
 | `dave_si`, `dave_si_sino` | si… / si… si no (sin engranaje) |
-| `dave_segun` | según el valor de… (tres casos y "en cualquier otro caso") |
+| `dave_segun` | según el valor de… (dos casos y "en cualquier otro caso") |
 | `dave_led`, `dave_sonido` | luces y buzzer |
 | `dave_esperar_boton`, `dave_boton`, `dave_boton_numero` | botones |
 | `dave_obstaculo`, `dave_distancia` | sensor ultrasónico |
@@ -66,6 +66,9 @@ y el origen (0, 0) es la esquina superior izquierda.
 
 - `angulo`: 0 mira a la derecha, 90 hacia abajo, -90 hacia arriba, 180 a la izquierda.
 - `meta.detenerse`: si es `true`, DAVE tiene que frenar dentro de la meta; si no, alcanza con pasar por ella.
+- `verMedida`: si es `true`, el simulador dibuja una línea punteada desde el sensor ultrasónico hasta lo que está midiendo, con la distancia en centímetros. Sirve para que se vea qué mide el sensor (se usa en la lección 8).
 - `lineas`: cada línea es una lista de puntos que se unen con una cinta negra.
 
 Las lecciones escritas con los nombres anteriores `controls_if` y `controls_if_else` siguen funcionando: MakerLab los reemplaza por `dave_si` y `dave_si_sino`.
+
+La categoría Números solo aparece si la lección incluye `logic_compare`, `math_arithmetic` o `variables`: los demás bloques ya traen su número incorporado.

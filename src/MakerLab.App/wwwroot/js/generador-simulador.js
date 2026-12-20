@@ -39,7 +39,9 @@
   J.forBlock['dave_esperar_boton'] = (b) => `await robot.esperarBoton(${b.getFieldValue('BOTON')});\n`;
   J.forBlock['dave_boton'] = (b) => [`robot.boton(${b.getFieldValue('BOTON')})`, Ord.FUNCTION_CALL];
   J.forBlock['dave_distancia'] = () => ['robot.distancia()', Ord.FUNCTION_CALL];
-  J.forBlock['dave_obstaculo'] = (b) => [`robot.hayObstaculo(${Number(b.getFieldValue('CM'))})`, Ord.FUNCTION_CALL];
+  J.forBlock['dave_obstaculo'] = (b) => (b.getFieldValue('HAY') === 'NO'
+    ? [`!robot.hayObstaculo(${Number(b.getFieldValue('CM'))})`, Ord.LOGICAL_NOT]
+    : [`robot.hayObstaculo(${Number(b.getFieldValue('CM'))})`, Ord.FUNCTION_CALL]);
   J.forBlock['dave_linea'] = (b) => [`robot.veLinea('${b.getFieldValue('LADO')}')`, Ord.FUNCTION_CALL];
 
 

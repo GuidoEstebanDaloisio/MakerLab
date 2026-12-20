@@ -81,6 +81,9 @@
     abrirCarpetaLecciones: () => webview ? enviar('lecciones.abrirCarpeta') : noDisponible(),
     guardarProyecto: (nombre, contenido) => webview ? enviar('proyecto.guardar', { nombre, contenido }) : Promise.resolve(descargar(nombre, contenido)),
     abrirProyecto: () => webview ? enviar('proyecto.abrir') : elegirArchivo(),
+    // Borradores automáticos: en la app de escritorio se guardan en archivos (ver AlmacenBorradores.cs).
+    leerBorradores: () => webview ? enviar('borradores.leer') : Promise.resolve({}),
+    guardarBorrador: (id, contenido) => webview ? enviar('borrador.guardar', { id, contenido }) : Promise.resolve(null),
     listarPuertos: () => webview ? enviar('robot.puertos') : noDisponible(),
     enviarAlRobot: (codigo, puerto) => webview ? enviar('robot.subir', { codigo, puerto }) : noDisponible(),
     info: () => webview ? enviar('app.info') : Promise.resolve({ version: 'navegador', arduinoDisponible: false }),

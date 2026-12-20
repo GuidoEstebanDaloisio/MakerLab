@@ -1,0 +1,54 @@
+{
+  "formato": "makerlab-leccion",
+  "version": 1,
+  "id": "07b-medir",
+  "orden": 8,
+  "titulo": "¿A cuántos centímetros?",
+  "autor": "MakerLab",
+  "objetivo": "Usar el sensor ultrasónico como instrumento de medida y comparar números.",
+  "consigna": "El sensor de DAVE no solo avisa si hay algo adelante: también mide cuántos centímetros hay hasta la pared. Cada cuadradito del piso mide 10 cm. Primero mirá cómo cambia la medida mientras DAVE avanza, y después hacé que se detenga en la meta, a 40 cm de la pared.",
+  "pistas": [
+    "Para mirar: poné solo \"empezar a avanzar\" y tocá Probar. La línea azul muestra lo que mide el sensor: cuanto más se acerca DAVE, más chico es el número.",
+    "Para comparar usá el bloque de Lógica que tiene dos huecos y el signo <. En un hueco va \"distancia al obstáculo (cm)\" y en el otro un número de la categoría Números.",
+    "Dentro de \"repetir para siempre\": si distancia < 40, detenerse; si no, empezar a avanzar.",
+    "Desafío: que además encienda el LED amarillo cuando esté a menos de 80 cm, para avisar que se está acercando."
+  ],
+  "bloques": [
+    "dave_paso",
+    "dave_mover",
+    "dave_detener",
+    "dave_esperar",
+    "controls_repeat_ext",
+    "dave_led",
+    "dave_sonido",
+    "dave_si",
+    "dave_siempre",
+    "dave_si_sino",
+    "dave_distancia",
+    "logic_compare",
+    "math_number"
+  ],
+  "escenario": {
+    "verMedida": true,
+    "robot": {
+      "x": 40,
+      "y": 105,
+      "angulo": 0
+    },
+    "meta": {
+      "x": 232,
+      "y": 105,
+      "radio": 14,
+      "detenerse": true,
+      "texto": "40 cm"
+    },
+    "obstaculos": [
+      {
+        "x": 280,
+        "y": 30,
+        "ancho": 16,
+        "alto": 150
+      }
+    ]
+  }
+}
