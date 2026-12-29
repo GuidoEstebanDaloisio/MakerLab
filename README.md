@@ -8,17 +8,19 @@ el robot educativo **DAVE**. Funciona sin conexión a internet en Windows 10 y 1
 ```
 MakerLab.sln
 src/
-  MakerLab.Core/          Núcleo en C#: lecciones, proyectos, carga al Arduino, mensajes
+  MakerLab.Core/          Núcleo en C#: clases y prácticas, programas guardados, carga al Arduino, mensajes
   MakerLab.App/           Aplicación de escritorio (WPF + WebView2)
-    wwwroot/              Interfaz: editor de bloques (Blockly), simulador y lecciones
+    wwwroot/              Interfaz: editor de bloques (Blockly), simulador, clases y robots
       js/                 bloques, generadores de código, simulador y lógica de la interfaz
-      lecciones/          una carpeta por lección (leccion.json)
+      clases/             una carpeta por clase (clase.json + practicas/<id>/practica.json)
+      robots/             proyecto libre de cada robot
       lib/blockly/        Blockly 12.5.1 (copia local, licencia Apache 2.0)
     tools/arduino-cli/    (se genera con scripts/preparar-arduino-cli.ps1)
 tests/MakerLab.Core.Pruebas/   Pruebas automáticas del núcleo
 scripts/                  Preparación de arduino-cli y publicación
 hardware/DAVE.md          Materiales y conexiones del robot
-docs/formato-lecciones.md Cómo crear lecciones nuevas
+docs/formato-clases.md   Cómo crear clases y prácticas nuevas
+docs/glosario.md         Términos del proyecto
 ```
 
 ## Requisitos para desarrollar
@@ -47,8 +49,8 @@ solo esa vez).
 dotnet run --project tests/MakerLab.Core.Pruebas
 ```
 
-Las pruebas de la interfaz y del simulador (resolución de las 10 lecciones) se
-documentan en el informe.
+Las pruebas de la interfaz y del simulador (resolución de las 10 prácticas de la
+clase de introducción) se documentan en el informe.
 
 ## Cargar programas en el robot
 
@@ -83,12 +85,13 @@ Code). En ese modo se puede usar todo menos "Enviar a DAVE".
 
 ## Dónde guarda los datos
 
-Por defecto, MakerLab guarda los borradores de cada lección y los datos internos
-de la página en `%LOCALAPPDATA%\MakerLab`, y las lecciones importadas en
-`Documentos\MakerLab\Lecciones`.
+Por defecto, MakerLab guarda los borradores de cada práctica y los datos internos
+de la página en `%LOCALAPPDATA%\MakerLab`, y las clases agregadas en
+`Documentos\MakerLab\Clases`. Si existe la carpeta `Documentos\MakerLab\Lecciones`
+de una versión anterior, sus lecciones se convierten en clases al abrir MakerLab.
 
 **Modo portátil:** si junto a `MakerLab.exe` hay una carpeta llamada `Datos`,
-todo se guarda dentro de ella (borradores, lecciones importadas y archivos
+todo se guarda dentro de ella (borradores, clases agregadas y archivos
 temporales). Sirve para llevar MakerLab en un pendrive o para usar otro disco
 cuando el disco C: no tiene lugar.
 
@@ -96,6 +99,6 @@ cuando el disco C: no tiene lugar.
 
 MakerLab se distribuye con la licencia GNU GPL 3.0 (ver `LICENSE`): se puede usar, copiar, modificar y redistribuir, siempre que las versiones modificadas también se publiquen con su código fuente bajo la misma licencia.
 
-Las lecciones (`src/MakerLab.App/wwwroot/lecciones`) y la documentación del robot DAVE (`hardware/`) se publican con la licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0).
+Las clases (`src/MakerLab.App/wwwroot/clases` y `wwwroot/robots`) y la documentación del robot DAVE (`hardware/`) se publican con la licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0).
 
 Los componentes de terceros conservan sus licencias: Blockly (Apache 2.0), los íconos de Lucide (ISC, en `wwwroot/lib/lucide`), .NET y WebView2 (MIT / términos de Microsoft), arduino-cli (GPL 3.0) y el núcleo Arduino AVR (LGPL).

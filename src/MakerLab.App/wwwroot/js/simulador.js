@@ -361,7 +361,7 @@
 
     /* Línea punteada desde el sensor hasta lo que está midiendo, con el
      * número en centímetros. Se activa con "verMedida": true en el escenario
-     * de la lección, para que se vea qué mide el sensor ultrasónico. */
+     * de la práctica, para que se vea qué mide el sensor ultrasónico. */
     _dibujarMedida(ctx) {
       const d = this.medirDistancia();
       if (d >= ALCANCE_ULTRASONIDO) return;

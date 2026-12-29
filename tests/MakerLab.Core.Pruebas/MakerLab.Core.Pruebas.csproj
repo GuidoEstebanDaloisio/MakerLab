@@ -14,8 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Se prueban las lecciones reales que vienen con la aplicación. -->
-    <None Include="..\..\src\MakerLab.App\wwwroot\lecciones\**\leccion.json" LinkBase="lecciones" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Se prueban las clases reales y el proyecto libre que vienen con la aplicación. -->
+    <None Include="..\..\src\MakerLab.App\wwwroot\clases\**\*.json" LinkBase="clases" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\MakerLab.App\wwwroot\robots\**\*.json" LinkBase="robots" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "07-ultrasonido",
-  "orden": 7,
   "titulo": "¿Hay algo adelante?",
   "autor": "MakerLab",
   "objetivo": "Tomar decisiones a partir de un sensor: el condicional \"si… si no\".",

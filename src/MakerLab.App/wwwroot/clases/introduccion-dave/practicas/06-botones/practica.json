@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "06-botones",
-  "orden": 6,
   "titulo": "Los botones",
   "autor": "MakerLab",
   "objetivo": "Leer una entrada digital simple: el estado de un botón.",

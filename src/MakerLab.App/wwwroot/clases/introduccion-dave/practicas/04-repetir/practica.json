@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "04-repetir",
-  "orden": 4,
   "titulo": "Repetir",
   "autor": "MakerLab",
   "objetivo": "Usar la repetición para acortar un algoritmo que tiene partes iguales.",

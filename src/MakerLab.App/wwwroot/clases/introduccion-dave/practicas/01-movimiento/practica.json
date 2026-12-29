@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "01-movimiento",
-  "orden": 1,
   "titulo": "Primeros pasos",
   "autor": "MakerLab",
   "objetivo": "Reconocer los movimientos básicos del robot: avanzar, retroceder y girar.",

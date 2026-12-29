@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "08-mientras",
-  "orden": 9,
   "titulo": "Repetir mientras…",
   "autor": "MakerLab",
   "objetivo": "Usar una repetición controlada por una condición.",

@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "03-algoritmos",
-  "orden": 3,
   "titulo": "De A hasta B",
   "autor": "MakerLab",
   "objetivo": "Planificar una secuencia de instrucciones (algoritmo) para resolver un recorrido.",

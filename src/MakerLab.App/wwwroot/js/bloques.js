@@ -1,7 +1,7 @@
 /* Definición de los bloques de MakerLab y armado de la caja de herramientas.
  *
  * Los bloques están en castellano y pensados para estudiantes que recién
- * empiezan. Cada lección indica qué bloques se habilitan, de modo que el
+ * empiezan. Cada práctica indica qué bloques se habilitan, de modo que el
  * estudiante solo ve lo que ya aprendió más lo nuevo de esa clase.
  */
 (function () {
@@ -297,7 +297,7 @@
   ];
 
   /**
-   * Arma la caja de herramientas con los bloques que habilita la lección.
+   * Arma la caja de herramientas con los bloques que habilita la práctica.
    * Un bloque se habilita si su tipo figura en `permitidos`. La palabra
    * "variables" habilita la categoría de variables.
    */
@@ -308,7 +308,7 @@
     const ok = new Set(permitidos.map((b) => EQUIVALENTES[b] || b));
     // El bloque suelto de número solo sirve para completar comparaciones,
     // cuentas o variables. Los demás bloques ya traen su número incorporado,
-    // así que en las lecciones sin esos bloques la categoría Números no aparece.
+    // así que en las prácticas sin esos bloques la categoría Números no aparece.
     if (!['logic_compare', 'math_arithmetic', 'variables'].some((b) => ok.has(b))) ok.delete('math_number');
     const contenidos = [];
     for (const cat of CATALOGO) {

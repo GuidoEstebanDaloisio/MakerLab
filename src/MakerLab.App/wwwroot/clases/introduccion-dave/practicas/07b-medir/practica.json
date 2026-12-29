@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "07b-medir",
-  "orden": 8,
   "titulo": "¿A cuántos centímetros?",
   "autor": "MakerLab",
   "objetivo": "Usar el sensor ultrasónico como instrumento de medida y comparar números.",

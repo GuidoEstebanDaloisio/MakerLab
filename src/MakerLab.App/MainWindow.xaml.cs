@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using System.Windows;
 using MakerLab.Core;
 using MakerLab.Core.Arduino;
-using MakerLab.Core.Lecciones;
+using MakerLab.Core.Clases;
 using MakerLab.Core.Proyectos;
 using MakerLab.Core.Puente;
 using Microsoft.Web.WebView2.Core;
@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     // Direcciones virtuales: WebView2 sirve las carpetas locales como si fueran
     // sitios web, sin servidor y sin conexión a internet.
     private const string HostApp = "app.makerlab";
-    private const string HostLecciones = "lecciones.makerlab";
+    private const string HostClases = "clases.makerlab";
 
     private readonly RutasApp _rutas = RutasApp.PorDefecto();
     private readonly AlmacenBorradores _borradores;
@@ -68,13 +68,17 @@ public partial class MainWindow : Window
         web.Settings.IsZoomControlEnabled = false;
         web.Settings.AreBrowserAcceleratorKeysEnabled = Debugger.IsAttached;  // evita recargar la página con F5 o Ctrl+R
 
-        Directory.CreateDirectory(_rutas.CarpetaLeccionesUsuario);
+        Directory.CreateDirectory(_rutas.CarpetaClasesUsuario);
         web.SetVirtualHostNameToFolderMapping(HostApp, _rutas.CarpetaWeb, CoreWebView2HostResourceAccessKind.DenyCors);
-        web.SetVirtualHostNameToFolderMapping(HostLecciones, _rutas.CarpetaLeccionesUsuario, CoreWebView2HostResourceAccessKind.Allow);
+        web.SetVirtualHostNameToFolderMapping(HostClases, _rutas.CarpetaClasesUsuario, CoreWebView2HostResourceAccessKind.Allow);
 
-        var repositorio = new RepositorioLecciones(
-            _rutas.CarpetaLeccionesIncluidas, _rutas.CarpetaLeccionesUsuario,
-            $"https://{HostApp}/lecciones", $"https://{HostLecciones}");
+        var repositorio = new RepositorioClases(
+            _rutas.CarpetaClasesIncluidas, _rutas.CarpetaClasesUsuario,
+            $"https://{HostApp}/clases", $"https://{HostClases}",
+            _rutas.CarpetaRobots, $"https://{HostApp}/robots");
+        // Las lecciones sueltas de versiones anteriores pasan a ser clases de una práctica.
+        try { repositorio.MigrarLeccionesSueltas(_rutas.CarpetaLeccionesAnteriores); }
+        catch (Exception) { /* si no se pudo, MakerLab funciona igual con las clases que haya */ }
         var arduino = new CargadorArduino(_rutas.CarpetaArduinoCli, _rutas.CarpetaTemporal);
         _procesador = new ProcesadorMensajes(repositorio, arduino, new ServiciosUiWpf(this), EmitirEvento, _borradores);
 

@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
-  "id": "10-libre",
-  "orden": 11,
+  "id": "proyecto-libre",
   "titulo": "Proyecto libre",
   "autor": "MakerLab",
   "objetivo": "Crear un programa propio combinando todo lo aprendido.",

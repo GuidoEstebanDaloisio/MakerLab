@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "05-luces-sonido",
-  "orden": 5,
   "titulo": "Luces y sonido",
   "autor": "MakerLab",
   "objetivo": "Controlar actuadores que no son motores: LEDs y buzzer.",

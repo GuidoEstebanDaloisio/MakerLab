@@ -33,7 +33,7 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 .marca { display: flex; align-items: center; gap: 8px; }
 .logo { color: var(--robot); display: grid; place-items: center; }
 .nombre { font-weight: 700; font-size: 18px; letter-spacing: .3px; }
-.selector-leccion select {
+.selector-practica select {
   font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px;
   border: 1px solid #3a4766; background: #2a3657; color: var(--barra-tinta); max-width: 340px;
 }
@@ -196,3 +196,45 @@ dialog::backdrop { background: rgba(20, 24, 33, .45); }
 /* Aviso de un bloque que no llega a hacer efecto (ver avisos.js) */
 .aviso.consejo { background: #f2c14e; color: #1d2433; border-radius: 14px; max-width: 90%; white-space: normal; text-align: center; }
 
+
+/* Pantalla de inicio: se superpone al editor y al simulador. */
+.area { position: relative; }
+.inicio { position: absolute; inset: 0; z-index: 200; background: var(--fondo); overflow-y: auto; }
+.inicio-contenido { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 2.5rem; }
+body.en-inicio .selector-practica, body.en-inicio .acciones, body.en-inicio #btnInicio { display: none; }
+.inicio-grupo { margin: 1.6rem 0 .6rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .8px; color: var(--tinta-suave); font-weight: 700; }
+.inicio-titulo { margin: .6rem 0 1rem; font-size: 1.5rem; }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.opcion {
+  font: inherit; color: var(--tinta); text-align: left; cursor: pointer; width: 100%;
+  display: flex; align-items: center; gap: 14px; padding: 1rem 1.1rem;
+  background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra);
+}
+.opcion:hover:not(:disabled) { border-color: var(--tinta-suave); }
+.opcion:disabled { opacity: .5; cursor: default; }
+.opcion:focus-visible, .practica:focus-visible, .enlace:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
+.opcion-icono { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 8px; background: var(--fondo); color: var(--barra); }
+.opcion-icono .icono { width: 1.5rem; height: 1.5rem; }
+.opcion-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opcion-texto b { font-size: 1.1rem; }
+.opcion-texto span { font-size: .95rem; color: var(--tinta-suave); }
+.opcion.destacada { border: 2px solid var(--primario); }
+.opcion.destacada .opcion-icono { background: var(--primario); color: #fff; }
+.opcion-flecha { margin-left: auto; color: var(--tinta-suave); display: grid; }
+.opcion-flecha .icono { width: 1.4rem; height: 1.4rem; }
+.inicio-pie { display: flex; gap: 1.5rem; margin-top: 1.8rem; }
+.enlace {
+  font: inherit; font-size: .95rem; cursor: pointer; background: none; border: 0; padding: 4px 0;
+  color: var(--primario-osc); font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+}
+.enlace .icono { width: 1.1rem; height: 1.1rem; }
+.enlace:hover { text-decoration: underline; }
+.clases { display: flex; flex-direction: column; gap: 14px; }
+.clase { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra); padding: 1rem 1.2rem; }
+.clase h2 { margin: 0; font-size: 1.2rem; }
+.clase-cantidad { margin: 2px 0 10px; color: var(--tinta-suave); font-size: .95rem; }
+.practicas { margin: 0; padding-left: 1.6rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+.practica { font: inherit; font-size: 1rem; text-align: left; cursor: pointer; background: none; border: 0; padding: 5px 6px; border-radius: 6px; color: var(--tinta); width: 100%; }
+.practica:hover { background: var(--fondo); }
+@media (max-width: 700px) { .opciones, .practicas { grid-template-columns: minmax(0, 1fr); } }
+.clase-descripcion { margin: -4px 0 10px; font-size: .95rem; line-height: 1.45; }

@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MakerLab.Core.Arduino;
-using MakerLab.Core.Lecciones;
+using MakerLab.Core.Clases;
 using MakerLab.Core.Proyectos;
 
 namespace MakerLab.Core.Puente;
@@ -23,23 +23,23 @@ public interface IServiciosUi
 /// <summary>
 /// Recibe los mensajes que envía la interfaz (JavaScript), ejecuta la acción
 /// pedida y devuelve la respuesta. Formato del mensaje:
-/// <c>{ "id": "1", "comando": "lecciones.listar", "datos": { ... } }</c>.
+/// <c>{ "id": "1", "comando": "clases.listar", "datos": { ... } }</c>.
 /// Respuesta: <c>{ "id": "1", "ok": true, "resultado": ... }</c> o
 /// <c>{ "id": "1", "ok": false, "error": "mensaje para el usuario" }</c>.
 /// </summary>
 public sealed class ProcesadorMensajes
 {
-    private readonly RepositorioLecciones _lecciones;
+    private readonly RepositorioClases _clases;
     private readonly CargadorArduino _arduino;
     private readonly IServiciosUi _ui;
     private readonly Action<string, object?> _emitirEvento;
     private readonly AlmacenBorradores? _borradores;
     private int _cargando;
 
-    public ProcesadorMensajes(RepositorioLecciones lecciones, CargadorArduino arduino, IServiciosUi ui, Action<string, object?> emitirEvento,
+    public ProcesadorMensajes(RepositorioClases clases, CargadorArduino arduino, IServiciosUi ui, Action<string, object?> emitirEvento,
         AlmacenBorradores? borradores = null)
     {
-        _lecciones = lecciones;
+        _clases = clases;
         _arduino = arduino;
         _ui = ui;
         _emitirEvento = emitirEvento;
@@ -61,7 +61,7 @@ public sealed class ProcesadorMensajes
             var resultado = await EjecutarAsync(comando, datos);
             return Respuesta(id, true, resultado, null);
         }
-        catch (Exception ex) when (ex is LeccionInvalidaException or ProyectoInvalidoException or ErrorArduinoException or ComandoException)
+        catch (Exception ex) when (ex is ClaseInvalidaException or ProyectoInvalidoException or ErrorArduinoException or ComandoException)
         {
             return Respuesta(id, false, null, ex.Message);
         }
@@ -78,28 +78,37 @@ public sealed class ProcesadorMensajes
             case "app.info":
                 return new JsonObject { ["version"] = Version, ["arduinoDisponible"] = _arduino.Disponible };
 
-            case "lecciones.listar":
-                return new JsonArray(_lecciones.Listar().Select(l => (JsonNode)l).ToArray());
-
-            case "lecciones.importar":
+            case "clases.listar":
             {
-                var ruta = _ui.ElegirArchivoAbrir("Lección de MakerLab", ".zip");
+                var clases = _clases.Listar();
+                var libres = _clases.ListarProyectosLibres();
+                return new JsonObject
+                {
+                    ["clases"] = new JsonArray(clases.Select(c => (JsonNode)c).ToArray()),
+                    ["proyectosLibres"] = new JsonArray(libres.Select(l => (JsonNode)l).ToArray()),
+                    ["advertencias"] = new JsonArray(_clases.Advertencias.Select(a => (JsonNode)JsonValue.Create(a)!).ToArray()),
+                };
+            }
+
+            case "clases.importar":
+            {
+                var ruta = _ui.ElegirArchivoAbrir("Clase de MakerLab", ".zip");
                 if (ruta is null) return null;
-                var id = _lecciones.ImportarZip(ruta, reemplazar: true);
+                var id = _clases.ImportarZip(ruta, reemplazar: true);
                 return new JsonObject { ["id"] = id };
             }
 
-            case "lecciones.abrirCarpeta":
-                Directory.CreateDirectory(_lecciones.CarpetaUsuario);
-                _ui.AbrirCarpeta(_lecciones.CarpetaUsuario);
+            case "clases.abrirCarpeta":
+                Directory.CreateDirectory(_clases.CarpetaUsuario);
+                _ui.AbrirCarpeta(_clases.CarpetaUsuario);
                 return null;
 
             case "proyecto.guardar":
             {
                 var contenido = Texto(datos, "contenido");
                 AlmacenProyectos.Validar(contenido);
-                var nombre = Path.GetFileName((string?)datos["nombre"] ?? "proyecto" + AlmacenProyectos.Extension);
-                var ruta = _ui.ElegirArchivoGuardar(nombre, "Proyecto de MakerLab", AlmacenProyectos.Extension);
+                var nombre = Path.GetFileName((string?)datos["nombre"] ?? "programa" + AlmacenProyectos.Extension);
+                var ruta = _ui.ElegirArchivoGuardar(nombre, "Programa de MakerLab", AlmacenProyectos.Extension);
                 if (ruta is null) return null;
                 AlmacenProyectos.Guardar(ruta, contenido);
                 return new JsonObject { ["ruta"] = ruta };
@@ -107,7 +116,7 @@ public sealed class ProcesadorMensajes
 
             case "proyecto.abrir":
             {
-                var ruta = _ui.ElegirArchivoAbrir("Proyecto de MakerLab", AlmacenProyectos.Extension);
+                var ruta = _ui.ElegirArchivoAbrir("Programa de MakerLab", AlmacenProyectos.Extension);
                 if (ruta is null) return null;
                 return new JsonObject { ["ruta"] = ruta, ["contenido"] = AlmacenProyectos.Abrir(ruta) };
             }

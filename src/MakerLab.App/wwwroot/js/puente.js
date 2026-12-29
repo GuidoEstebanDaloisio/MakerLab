@@ -3,8 +3,8 @@
  * Dentro de la aplicación de escritorio, la página corre en WebView2 y se
  * comunica con C# mediante mensajes JSON (window.chrome.webview).
  * Si la página se abre en un navegador común (por ejemplo, para desarrollo),
- * se usan alternativas locales: las lecciones se leen de lecciones/indice.json,
- * guardar descarga un archivo y "Enviar a DAVE" no está disponible.
+ * se usan alternativas locales: las clases se leen de clases/indice.json,
+ * guardar descarga un archivo y "Enviar al robot" no está disponible.
  */
 (function () {
   'use strict';
@@ -36,17 +36,31 @@
   }
 
   // ---- Alternativas para el navegador ----
-  async function listarLeccionesNavegador() {
-    const indice = await (await fetch('lecciones/indice.json')).json();
-    const lista = [];
-    for (const carpeta of indice.lecciones) {
-      const base = 'lecciones/' + carpeta + '/';
-      const leccion = await (await fetch(base + 'leccion.json')).json();
-      leccion.urlBase = base;
-      leccion.origen = 'incluida';
-      lista.push(leccion);
+  // Mismo resultado que "clases.listar" en la app de escritorio, pero solo con las clases incluidas.
+  async function listarClasesNavegador() {
+    const leer = async (url) => (await fetch(url)).json();
+    const indice = await leer('clases/indice.json');
+    const clases = [];
+    for (const carpeta of indice.clases) {
+      const base = 'clases/' + carpeta + '/';
+      const clase = await leer(base + 'clase.json');
+      const practicas = [];
+      for (const id of clase.practicas) {
+        const urlBase = base + 'practicas/' + id + '/';
+        const practica = await leer(urlBase + 'practica.json');
+        practica.urlBase = urlBase;
+        practicas.push(practica);
+      }
+      Object.assign(clase, { practicas, urlBase: base, origen: 'incluida', robot: clase.robot || 'dave' });
+      clases.push(clase);
     }
-    return lista;
+    const proyectosLibres = [];
+    for (const robot of indice.robots || []) {
+      const libre = await leer('robots/' + robot + '/proyecto-libre.json');
+      Object.assign(libre, { robot, urlBase: 'robots/' + robot + '/' });
+      proyectosLibres.push(libre);
+    }
+    return { clases, proyectosLibres, advertencias: [] };
   }
 
   function descargar(nombre, contenido) {
@@ -76,9 +90,9 @@
 
   window.Puente = {
     esEscritorio: !!webview,
-    listarLecciones: () => webview ? enviar('lecciones.listar') : listarLeccionesNavegador(),
-    importarLeccion: () => webview ? enviar('lecciones.importar') : noDisponible(),
-    abrirCarpetaLecciones: () => webview ? enviar('lecciones.abrirCarpeta') : noDisponible(),
+    listarClases: () => webview ? enviar('clases.listar') : listarClasesNavegador(),
+    importarClase: () => webview ? enviar('clases.importar') : noDisponible(),
+    abrirCarpetaClases: () => webview ? enviar('clases.abrirCarpeta') : noDisponible(),
     guardarProyecto: (nombre, contenido) => webview ? enviar('proyecto.guardar', { nombre, contenido }) : Promise.resolve(descargar(nombre, contenido)),
     abrirProyecto: () => webview ? enviar('proyecto.abrir') : elegirArchivo(),
     // Borradores automáticos: en la app de escritorio se guardan en archivos (ver AlmacenBorradores.cs).

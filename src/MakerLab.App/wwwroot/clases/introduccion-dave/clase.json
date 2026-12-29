@@ -1,0 +1,22 @@
+{
+  "formato": "makerlab-clase",
+  "version": 1,
+  "id": "introduccion-dave",
+  "titulo": "Introducción a la robótica con DAVE",
+  "descripcion": "Movimiento, tiempo, algoritmos, luces y sonido, botones, sensores y repeticiones con el robot DAVE, siempre con el mismo robot y sin desarmarlo.",
+  "autor": "MakerLab",
+  "robot": "dave",
+  "orden": 1,
+  "practicas": [
+    "01-movimiento",
+    "02-tiempo",
+    "03-algoritmos",
+    "04-repetir",
+    "05-luces-sonido",
+    "06-botones",
+    "07-ultrasonido",
+    "07b-medir",
+    "08-mientras",
+    "09-seguidor-linea"
+  ]
+}

@@ -5,9 +5,11 @@ using System.Text.Json.Nodes;
 namespace MakerLab.Core.Proyectos;
 
 /// <summary>
-/// Guarda y abre los programas de los estudiantes (archivos .makerlab).
-/// El archivo es un JSON con la lección y la disposición de los bloques,
+/// Guarda y abre los programas guardados de los estudiantes (archivos .makerlab).
+/// El archivo es un JSON con la clase, la práctica y la disposición de los bloques,
 /// de modo que puede llevarse en un pendrive y abrirse en otra computadora.
+/// El formato conserva el nombre "makerlab-proyecto" para que se sigan abriendo
+/// los archivos guardados con versiones anteriores.
 /// </summary>
 public static class AlmacenProyectos
 {
@@ -27,7 +29,7 @@ public static class AlmacenProyectos
     {
         var info = new FileInfo(ruta);
         if (!info.Exists) throw new ProyectoInvalidoException("El archivo no existe.");
-        if (info.Length > TamanoMaximo) throw new ProyectoInvalidoException("El archivo es demasiado grande para ser un proyecto de MakerLab.");
+        if (info.Length > TamanoMaximo) throw new ProyectoInvalidoException("El archivo es demasiado grande para ser un programa guardado de MakerLab.");
         var contenido = File.ReadAllText(ruta);
         Validar(contenido);
         return contenido;
@@ -37,11 +39,11 @@ public static class AlmacenProyectos
     {
         JsonNode? nodo;
         try { nodo = JsonNode.Parse(contenido); }
-        catch (JsonException) { throw new ProyectoInvalidoException("El archivo está dañado o no es un proyecto de MakerLab."); }
+        catch (JsonException) { throw new ProyectoInvalidoException("El archivo está dañado o no es un programa guardado de MakerLab."); }
         if (nodo is not JsonObject obj || (string?)obj["formato"] != Formato)
-            throw new ProyectoInvalidoException("El archivo no es un proyecto de MakerLab.");
+            throw new ProyectoInvalidoException("El archivo no es un programa guardado de MakerLab.");
         if (obj["bloques"] is not JsonObject)
-            throw new ProyectoInvalidoException("El proyecto no contiene bloques.");
+            throw new ProyectoInvalidoException("El programa guardado no contiene bloques.");
         return obj;
     }
 }

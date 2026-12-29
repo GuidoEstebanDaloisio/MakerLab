@@ -15,9 +15,11 @@
       <span class="nombre">MakerLab</span>
     </div>
 
-    <label class="selector-leccion">
-      <span class="sr">Lección</span>
-      <select id="selLeccion"></select>
+    <button id="btnInicio" class="btn" data-icono="house" title="Volver a la pantalla de inicio">Inicio</button>
+
+    <label class="selector-practica">
+      <span class="sr">Práctica</span>
+      <select id="selPractica"></select>
     </label>
 
     <div class="tamano" role="group" aria-label="Tamaño de la interfaz">
@@ -30,20 +32,74 @@
       <button id="btnDetener" class="btn" data-icono="square" title="Detener el programa" disabled>Detener</button>
       <button id="btnReiniciar" class="btn" data-icono="rotate-ccw" title="Volver el robot a la posición inicial">Reiniciar</button>
       <span class="separador"></span>
-      <button id="btnEnviar" class="btn robot" data-icono="upload" title="Enviar el programa al robot DAVE por USB">Enviar a DAVE</button>
+      <button id="btnEnviar" class="btn robot" data-icono="upload" title="Enviar el programa al robot por el cable USB">Enviar al robot</button>
       <span class="separador"></span>
-      <button id="btnAbrir" class="btn" data-icono="folder-open" title="Abrir un proyecto guardado">Abrir</button>
-      <button id="btnGuardar" class="btn" data-icono="save" title="Guardar el proyecto">Guardar</button>
+      <button id="btnAbrir" class="btn" data-icono="folder-open" title="Abrir un programa guardado">Abrir</button>
+      <button id="btnGuardar" class="btn" data-icono="save" title="Guardar el programa en un archivo">Guardar</button>
       <button id="btnMenu" class="btn solo-icono" data-icono="ellipsis" title="Más opciones" aria-label="Más opciones" aria-haspopup="true"></button>
       <div id="menu" class="menu" hidden>
-        <button data-accion="importar">Importar lección (.zip)…</button>
-        <button data-accion="carpeta">Abrir carpeta de lecciones</button>
+        <button data-accion="importar">Agregar una clase (.zip)…</button>
+        <button data-accion="carpeta">Abrir carpeta de clases</button>
         <button data-accion="acerca">Acerca de MakerLab</button>
       </div>
     </div>
   </header>
 
   <main class="area">
+    <!-- Pantalla de inicio: tapa el editor y el simulador hasta que se elige qué hacer.
+         Se superpone (en lugar de ocultar el editor) para que Blockly conserve su tamaño. -->
+    <section id="inicio" class="inicio" aria-labelledby="inicioTitulo">
+      <div class="inicio-contenido">
+        <div id="vistaInicio">
+          <h1 id="inicioTitulo" class="sr">Inicio</h1>
+
+          <button id="opSeguir" class="opcion destacada" hidden>
+            <span class="opcion-icono" data-icono="play"></span>
+            <span class="opcion-texto">
+              <b>Seguir donde quedé</b>
+              <span id="opSeguirDetalle"></span>
+            </span>
+            <span class="opcion-flecha" data-icono="chevron-right"></span>
+          </button>
+
+          <h2 class="inicio-grupo">Para la clase</h2>
+          <div class="opciones">
+            <button id="opEntrar" class="opcion">
+              <span class="opcion-icono" data-icono="library"></span>
+              <span class="opcion-texto"><b>Entrar a una clase</b><span>Elegir entre las clases disponibles</span></span>
+            </button>
+            <button id="opLibre" class="opcion">
+              <span class="opcion-icono" data-icono="route"></span>
+              <span class="opcion-texto"><b>Proyecto libre</b><span>Todos los bloques, sin consigna fija</span></span>
+            </button>
+          </div>
+
+          <h2 class="inicio-grupo">Para el docente</h2>
+          <div class="opciones">
+            <button id="opAgregar" class="opcion">
+              <span class="opcion-icono" data-icono="package-plus"></span>
+              <span class="opcion-texto"><b>Agregar una clase</b><span>Desde un archivo .zip o un pendrive</span></span>
+            </button>
+            <button id="opDisenar" class="opcion">
+              <span class="opcion-icono" data-icono="pencil-ruler"></span>
+              <span class="opcion-texto"><b>Diseñar una clase</b><span>Crear prácticas propias</span></span>
+            </button>
+          </div>
+
+          <div class="inicio-pie">
+            <button id="opAbrir" class="enlace" data-icono="folder-open">Abrir un programa guardado</button>
+            <button id="opAcerca" class="enlace">Acerca de MakerLab</button>
+          </div>
+        </div>
+
+        <div id="vistaClases" hidden>
+          <button id="btnVolverInicio" class="enlace" data-icono="arrow-left">Volver</button>
+          <h1 class="inicio-titulo">Elegí una clase</h1>
+          <div id="listaClases" class="clases"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="editor">
       <div id="blockly"></div>
     </section>
@@ -107,7 +163,7 @@
       </section>
 
       <section class="vista" id="vistaCodigo" hidden>
-        <p class="ayuda">Este es el programa que MakerLab escribe a partir de tus bloques. Es el que se envía a la placa Arduino de DAVE.</p>
+        <p class="ayuda">Este es el programa que MakerLab escribe a partir de tus bloques. Es el que se envía a la placa Arduino del robot.</p>
         <pre id="codigo"></pre>
       </section>
     </aside>
@@ -115,7 +171,7 @@
 
   <dialog id="dlgEnviar">
     <form method="dialog" class="dlg">
-      <h2>Enviar el programa a DAVE</h2>
+      <h2>Enviar el programa al robot</h2>
       <p>Conectá el robot a la computadora con el cable USB.</p>
       <label>Puerto
         <select id="selPuerto"></select>

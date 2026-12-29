@@ -1,8 +1,7 @@
 {
-  "formato": "makerlab-leccion",
+  "formato": "makerlab-practica",
   "version": 1,
   "id": "02-tiempo",
-  "orden": 2,
   "titulo": "El tiempo",
   "autor": "MakerLab",
   "objetivo": "Controlar la duración de un movimiento usando esperas.",
